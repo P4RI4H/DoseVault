@@ -1,0 +1,1 @@
+Major update featuring advanced medication cycle scheduling, Weeks On/Weeks Off configuration, and automatic suggested next-cycle dates. Added Upcoming Cycles, calendar START/END markers, cycle filters, and split-color overlapping cycle visualization. Introduced biometric vitals tracking with interactive trend graphs and calendar indicators. Added timed safety agreement notices.
