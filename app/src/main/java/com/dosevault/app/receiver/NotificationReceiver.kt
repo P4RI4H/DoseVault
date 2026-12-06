@@ -140,11 +140,19 @@ class NotificationReceiver : BroadcastReceiver() {
                     )
 
                     // Use setExactAndAllowWhileIdle for precise timing
-                    alarmManager.setExactAndAllowWhileIdle(
-                        android.app.AlarmManager.RTC_WAKEUP,
-                        calendar.timeInMillis,
-                        pIntent
-                    )
+                    try {
+                        alarmManager.setExactAndAllowWhileIdle(
+                            android.app.AlarmManager.RTC_WAKEUP,
+                            calendar.timeInMillis,
+                            pIntent
+                        )
+                    } catch (e: SecurityException) {
+                        alarmManager.set(
+                            android.app.AlarmManager.RTC_WAKEUP,
+                            calendar.timeInMillis,
+                            pIntent
+                        )
+                    }
                 }
             } catch (e: Exception) {
                 // Fallback logic
