@@ -6,6 +6,21 @@ Designed with privacy in mind, DoseVault is **100% ad-free**, contains no tracki
 
 **Coming Soon to F-Droid!** DoseVault is planned for distribution through the F-Droid repository in the near future, providing another convenient way to discover and install the application.
 
+## 📱 Screenshots
+
+<p align="center">
+  <img src="screenshots/1.jpg" width="24%" />
+  <img src="screenshots/2.jpg" width="24%" />
+  <img src="screenshots/3.jpg" width="24%" />
+  <img src="screenshots/4.jpg" width="24%" />
+</p>
+
+<p align="center">
+  <img src="screenshots/5.jpg" width="24%" />
+  <img src="screenshots/6.jpg" width="24%" />
+  <img src="screenshots/7.jpg" width="24%" />
+</p>
+
 ## ✨ Features
 
 ### 💊 Medication Management
