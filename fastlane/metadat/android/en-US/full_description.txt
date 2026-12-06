@@ -1,0 +1,64 @@
+DoseVault is a free and open-source Android application for medication organization, dose tracking, and personal health management.
+
+Designed with privacy in mind, DoseVault stores personal health records locally on your device. No accounts, subscriptions, advertisements, or user tracking.
+
+FEATURES
+
+MEDICATION MANAGEMENT
+- Track scheduled doses as Taken, Missed, or Skipped.
+- Record actual dosages and add individual notes.
+- Flexible daily, weekly, interval-based, and as-needed (PRN) scheduling.
+- Monitor medication inventory and stock levels.
+
+CYCLE TRACKING
+- Configure medication cycles using days or weeks.
+- Set Weeks On and Weeks Off schedules.
+- Automatically calculate suggested next-cycle start dates based on actual dose history.
+- View upcoming cycles in a dedicated section.
+- Monitor cycle completion and important milestones.
+
+CALENDAR VISUALIZATION
+- View historical medication activity through a color-coded calendar.
+- Identify cycle start and end dates.
+- Distinguish overlapping medication cycles using split-color calendar cells.
+- Toggle individual cycle overlays on or off.
+- Identify days containing biometric records.
+
+BIOMETRIC HEALTH TRACKING
+- Record weight, blood pressure, blood glucose, heart rate, and other supported measurements.
+- View interactive line graphs and historical trends.
+- Analyze data over 7, 30, 90, 180, or 365-day periods.
+
+PEPTIDE CALCULATOR
+- Calculate peptide reconstitution and dosing measurements.
+- Access mathematical tools for common peptide calculations.
+- Calculator functionality can be enabled or disabled in Settings.
+
+BACKUP AND REPORTS
+- Export and import complete JSON backups.
+- Choose whether historical logs and biometric data are included.
+- Export biometric records separately.
+- Generate readable HTML medication reports.
+- Copy backup data directly to the clipboard.
+
+CUSTOMIZATION
+- Choose from built-in themes.
+- Create personalized color schemes.
+- Import and export custom themes.
+- Configure 12-hour or 24-hour time formats.
+- Enable or disable the Calculator tab.
+
+PRIVACY
+- Personal health records are stored locally using Room and DataStore.
+- No accounts or subscriptions.
+- No advertisements or advertising integrations.
+- No user tracking or analytics.
+- No external servers handling personal medical records.
+
+DoseVault is free, open-source software licensed under the Apache License 2.0.
+
+Creator support is entirely optional. Donations can be made directly through Cash App:
+https://cash.app/$p4ri4h
+
+IMPORTANT
+DoseVault is a personal organization and tracking tool, not a substitute for professional medical advice. Always verify medication schedules, dosages, and calculations with a licensed healthcare professional.
