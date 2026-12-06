@@ -32,10 +32,6 @@ class MedicationViewModel(
     val inventories: StateFlow<List<Inventory>> = repository.allInventory
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // Drug Interactions
-    private val _interactions = MutableStateFlow<List<String>>(emptyList())
-    val interactions: StateFlow<List<String>> = _interactions.asStateFlow()
-
     // Themes
     val themes: StateFlow<List<ThemeEntity>> = repository.allThemes
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
