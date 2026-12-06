@@ -15,9 +15,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.launch
 import coil.compose.AsyncImage
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.BorderStroke
@@ -489,8 +486,6 @@ fun AddMedicationScreen(
         }
     }
 
-    // OCR Logic
-    var showLiveScanner by remember { mutableStateOf(false) }
     var showMiscStockDialog by remember { mutableStateOf(false) }
 
     if (showMiscStockDialog) {
@@ -502,44 +497,6 @@ fun AddMedicationScreen(
                 Toast.makeText(context, "Miscellaneous stock item added", Toast.LENGTH_SHORT).show()
             }
         )
-    }
-
-    if (showLiveScanner) {
-        @OptIn(androidx.camera.core.ExperimentalGetImage::class)
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { showLiveScanner = false },
-            properties = androidx.compose.ui.window.DialogProperties(
-                usePlatformDefaultWidth = false,
-                dismissOnBackPress = true,
-                dismissOnClickOutside = false
-            )
-        ) {
-            LiveLabelScanner(
-                onDismiss = { showLiveScanner = false },
-                onScanComplete = { aggregatedText ->
-                    val result = parseExtractedText(aggregatedText)
-                    val matchedName = com.dosevault.app.util.DrugListHelper.findClosestMatch(result.name)
-                    name = matchedName ?: ""
-                    dosageAmountStr = result.dosageAmount.toString()
-                    unit = result.unit
-                    scheduleType = result.scheduleType
-                    prnInstructions = result.instructions
-                    initialStockStr = result.totalQuantity.toString()
-                    inventoryEnabled = true
-                    showLiveScanner = false
-                }
-            )
-        }
-    }
-
-    val cameraPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            showLiveScanner = true
-        } else {
-            Toast.makeText(context, "Camera permission needed to scan labels", Toast.LENGTH_SHORT).show()
-        }
     }
 
     val typeOptions = listOf("Prescription", "OTC", "Peptide", "Supplement", "Custom")
@@ -570,15 +527,6 @@ fun AddMedicationScreen(
                         if (editingMed == null) {
                             IconButton(onClick = { showMiscStockDialog = true }) {
                                 Icon(Icons.Default.Inventory, contentDescription = "Misc Stock", tint = customTheme.primary)
-                            }
-                            IconButton(onClick = {
-                                if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                                    showLiveScanner = true
-                                } else {
-                                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                                }
-                            }) {
-                                Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan Label", tint = customTheme.primary)
                             }
                         }
                     }
@@ -2498,263 +2446,6 @@ fun saveBitmapToFile(context: Context, bitmap: Bitmap, filename: String): String
     } catch (e: Exception) {
         e.printStackTrace()
         null
-    }
-}
-
-fun parseExtractedText(text: String): MedicationViewModel.ScannedLabelResult {
-    val ignoreList = listOf(
-        "pharmacy", "rx#", "doctor", "dr.", "address", "phone", "tel:", "store", "date",
-        "walmart", "cvs", "walgreens", "rite aid", "kroger", "publix", "safeway", "costco", "target", "sam's club"
-    )
-
-    val rawLines = text.lines().map { it.trim() }.filter { it.isNotBlank() }
-    val filteredLines = rawLines.filter { line ->
-        val lower = line.lowercase()
-        ignoreList.none { lower.contains(it) }
-    }
-
-    val fullText = filteredLines.joinToString(" ")
-    
-    // 1. Detect Dosage first as the anchor
-    val dosageRegex = "(\\d+\\.?\\d*)\\s*(mg|mcg|mL|IU|units|g|kg)".toRegex(RegexOption.IGNORE_CASE)
-    val dosageMatch = dosageRegex.find(fullText)
-    val dosage = dosageMatch?.groupValues?.get(1)?.toDoubleOrNull() ?: 1.0
-    val unit = dosageMatch?.groupValues?.get(2)?.lowercase() ?: "mg"
-
-    // 2. Infer Name based on dosage proximity
-    var detectedName = "Unknown Med"
-    dosageMatch?.let { match ->
-        val matchIndex = fullText.indexOf(match.value)
-        val textBefore = fullText.substring(0, matchIndex).trim()
-        val textAfter = fullText.substring(matchIndex + match.value.length).trim()
-
-        // Look for the last word before the dosage
-        val beforeWords = textBefore.split(" ").filter { it.length > 2 }
-        val potentialName = beforeWords.lastOrNull() ?: textAfter.split(" ").firstOrNull()
-
-        potentialName?.let { pName ->
-            val cleanPName = pName.filter { it.isLetter() }
-            val localMatch = com.dosevault.app.util.DrugListHelper.findClosestMatch(cleanPName)
-            detectedName = localMatch ?: cleanPName
-        }
-    }
-
-    // 3. Detect Frequency (Daily, Twice Daily, etc.)
-    var schedule = "DAILY"
-    val freqLower = fullText.lowercase()
-    when {
-        freqLower.contains("twice daily") || freqLower.contains("bid") || freqLower.contains("2 times") -> {
-            schedule = "DAILY"
-        }
-        freqLower.contains("thrice daily") || freqLower.contains("tid") || freqLower.contains("3 times") -> {
-            schedule = "DAILY"
-        }
-        freqLower.contains("weekly") -> schedule = "WEEKLY"
-        freqLower.contains("as needed") || freqLower.contains("prn") -> schedule = "PRN"
-    }
-
-    // 4. Quantity
-    val qtyRegex = "(?:qty|quantity|count|amount|total):?\\s*(\\d+\\.?\\d*)".toRegex(RegexOption.IGNORE_CASE)
-    val tabletRegex = "(\\d+)\\s*(tablet|pill|capsule|softgel)".toRegex(RegexOption.IGNORE_CASE)
-    val qtyMatch = qtyRegex.find(fullText) ?: tabletRegex.find(fullText)
-    val qty = qtyMatch?.groupValues?.get(1)?.toDoubleOrNull() ?: 30.0
-
-    return MedicationViewModel.ScannedLabelResult(
-        name = detectedName,
-        dosageAmount = dosage,
-        unit = unit,
-        scheduleType = schedule,
-        instructions = fullText.take(150),
-        totalQuantity = qty
-    )
-}
-
-@androidx.camera.core.ExperimentalGetImage
-@Composable
-fun LiveLabelScanner(
-    onDismiss: () -> Unit,
-    onScanComplete: (String) -> Unit
-) {
-    val context = LocalContext.current
-    val customTheme = LocalCustomTheme.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    
-    val collectedTextLines = remember { mutableStateListOf<String>() }
-    val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
-    val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
-    var isScanning by remember { mutableStateOf(false) }
-
-    val infiniteTransition = rememberInfiniteTransition()
-    val rotation by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(3000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        )
-    )
-
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.9f))) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .fillMaxHeight(0.6f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.Black)
-            ) {
-                if (isScanning) {
-                    AndroidView(
-                        factory = { ctx ->
-                            val previewView = PreviewView(ctx)
-                            val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
-                            
-                            cameraProviderFuture.addListener({
-                                val cameraProvider = cameraProviderFuture.get()
-                                val preview = Preview.Builder().build().also {
-                                    it.setSurfaceProvider(previewView.surfaceProvider)
-                                }
-                                
-                                val imageAnalysis = ImageAnalysis.Builder()
-                                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                                    .build()
-                                
-                                imageAnalysis.setAnalyzer(cameraExecutor) { imageProxy ->
-                                    val mediaImage = imageProxy.image
-                                    if (mediaImage != null) {
-                                        val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
-                                        recognizer.process(image)
-                                            .addOnSuccessListener { visionText ->
-                                                visionText.textBlocks.forEach { block ->
-                                                    block.lines.forEach { line ->
-                                                        val text = line.text.trim()
-                                                        if (text.length > 3 && !collectedTextLines.contains(text)) {
-                                                            collectedTextLines.add(text)
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            .addOnCompleteListener {
-                                                imageProxy.close()
-                                            }
-                                    } else {
-                                        imageProxy.close()
-                                    }
-                                }
-                                
-                                try {
-                                    cameraProvider.unbindAll()
-                                    cameraProvider.bindToLifecycle(
-                                        lifecycleOwner,
-                                        CameraSelector.DEFAULT_BACK_CAMERA,
-                                        preview,
-                                        imageAnalysis
-                                    )
-                                } catch (e: Exception) {
-                                    e.printStackTrace()
-                                }
-                            }, ContextCompat.getMainExecutor(ctx))
-                            
-                            previewView
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Button(
-                            onClick = { isScanning = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = customTheme.primary)
-                        ) {
-                            Icon(Icons.Default.PlayArrow, null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Start Scanner", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // UI Overlay Text and Progress
-            Column(
-                modifier = Modifier.fillMaxWidth(0.9f).padding(horizontal = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                        Surface(
-                            color = Color.Black.copy(alpha = 0.7f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (isScanning) {
-                                    Icon(
-                                        Icons.Default.RotateRight,
-                                        contentDescription = null,
-                                        tint = Color.Cyan,
-                                        modifier = Modifier.size(24.dp).graphicsLayer(rotationZ = rotation)
-                                    )
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                }
-                                Text(
-                                    text = if (isScanning) "Rotate the bottle slowly to scan the full label" else "Position your camera and press Start",
-                                    color = Color.White,
-                                    textAlign = TextAlign.Center,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
-                        }
-                
-                if (collectedTextLines.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.heightIn(max = 120.dp).fillMaxWidth()
-                    ) {
-                        LazyColumn(modifier = Modifier.padding(8.dp)) {
-                            items(collectedTextLines.toList()) { line ->
-                                Text(line, color = Color.Green.copy(alpha = 0.8f), style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(0.9f).padding(bottom = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Button(
-                    onClick = onDismiss,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Cancel")
-                }
-                Button(
-                    onClick = {
-                        onScanComplete(collectedTextLines.joinToString("\n"))
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = customTheme.primary),
-                    enabled = collectedTextLines.isNotEmpty(),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Done")
-                }
-            }
-        }
     }
 }
 

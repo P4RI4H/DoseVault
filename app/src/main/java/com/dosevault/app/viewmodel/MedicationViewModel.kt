@@ -280,19 +280,6 @@ class MedicationViewModel(
         }
     }
 
-    // RxNorm & Interaction Logic
-    fun checkInteractions() {
-        viewModelScope.launch {
-            val names = medications.value.map { it.name }
-            if (names.size >= 2) {
-                val results = com.dosevault.app.data.remote.RxNormManager.checkInteractions(names)
-                _interactions.value = results
-            } else {
-                _interactions.value = emptyList()
-            }
-        }
-    }
-
     // Themes Customization
     fun saveCustomTheme(name: String, config: CustomThemeConfig) {
         viewModelScope.launch {
@@ -391,31 +378,6 @@ class MedicationViewModel(
     fun calculateUnitsToDraw(totalMg: Double, totalMl: Double, desiredDoseMg: Double): Double {
         val mlToDraw = calculateVolumeToDraw(totalMg, totalMl, desiredDoseMg)
         return mlToDraw * 100.0
-    }
-
-    // ----------------------------------------------------
-    // ON-DEVICE OCR SIMULATOR (Label Photos Scanning)
-    // ----------------------------------------------------
-    data class ScannedLabelResult(
-        val name: String,
-        val dosageAmount: Double,
-        val unit: String,
-        val scheduleType: String,
-        val instructions: String,
-        val totalQuantity: Double
-    )
-
-    // Preset standard labels for the simulated high-fidelity OCR scanning flows
-    val mockPrescriptionLabels = listOf(
-        ScannedLabelResult("Allopurinol", 300.0, "mg", "DAILY", "Take 1 tablet daily. QTY: 90. Walmart pharmacy RX# 48593", 90.0),
-        ScannedLabelResult("Amoxicillin", 500.0, "mg", "DAILY", "Take 1 capsule daily in the morning CVS Pharmacy", 30.0),
-        ScannedLabelResult("Vitamin D3", 5000.0, "IU", "DAILY", "Take 1 softgel daily with calcium", 60.0),
-        ScannedLabelResult("Ibuprofen", 200.0, "mg", "PRN", "Take as needed for pain reliever", 20.0),
-        ScannedLabelResult("Semaglutide", 2.0, "mg", "WEEKLY", "Inject 0.25mg once weekly on Sundays", 1.0)
-    )
-
-    fun simulateOcrScan(imageIndex: Int): ScannedLabelResult {
-        return mockPrescriptionLabels[imageIndex % mockPrescriptionLabels.size]
     }
 
     // ----------------------------------------------------
