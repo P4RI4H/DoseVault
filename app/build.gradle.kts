@@ -20,12 +20,18 @@ android {
   }
 
   signingConfigs {
-    create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD")
+    val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
+    val storePasswordEnv = System.getenv("STORE_PASSWORD")
+    val keyPasswordEnv = System.getenv("KEY_PASSWORD")
+    val keyAliasEnv = System.getenv("KEY_ALIAS") ?: "upload"
+
+    if (!storePasswordEnv.isNullOrBlank() && file(keystorePath).exists()) {
+      create("release") {
+        storeFile = file(keystorePath)
+        storePassword = storePasswordEnv
+        keyAlias = keyAliasEnv
+        keyPassword = keyPasswordEnv ?: storePasswordEnv
+      }
     }
   }
 
@@ -34,7 +40,7 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      signingConfig = signingConfigs.findByName("release")
     }
     debug {
       // Uses the default Android debug keystore automatically
@@ -53,7 +59,6 @@ android {
 
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
-  implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.material.icons.core)
   implementation(libs.androidx.compose.material.icons.extended)
