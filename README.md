@@ -9,16 +9,16 @@ Designed with privacy in mind, DoseVault is **100% ad-free**, contains no tracki
 ## 📱 Screenshots
 
 <p align="center">
-  <img src="screenshots/1.jpg" width="24%" />
-  <img src="screenshots/2.jpg" width="24%" />
-  <img src="screenshots/3.jpg" width="24%" />
-  <img src="screenshots/4.jpg" width="24%" />
+  <img src="fastlane/metadat/android/en-US/images/phoneScreenshots/1.jpg" width="24%" />
+  <img src="fastlane/metadat/android/en-US/images/phoneScreenshots/2.jpg" width="24%" />
+  <img src="fastlane/metadat/android/en-US/images/phoneScreenshots/3.jpg" width="24%" />
+  <img src="fastlane/metadat/android/en-US/images/phoneScreenshots/4.jpg" width="24%" />
 </p>
 
 <p align="center">
-  <img src="screenshots/5.jpg" width="24%" />
-  <img src="screenshots/6.jpg" width="24%" />
-  <img src="screenshots/7.jpg" width="24%" />
+  <img src="fastlane/metadat/android/en-US/images/phoneScreenshots/5.jpg" width="24%" />
+  <img src="fastlane/metadat/android/en-US/images/phoneScreenshots/6.jpg" width="24%" />
+  <img src="fastlane/metadat/android/en-US/images/phoneScreenshots/7.jpg" width="24%" />
 </p>
 
 ## ✨ Features
