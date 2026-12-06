@@ -1,6 +1,6 @@
 # DoseVault 💊
 
-**DoseVault v1.20.0** is a secure, 100% free, open-source Android application for medication organization, dose tracking, and personal health management.
+**DoseVault** is a secure, 100% free, open-source Android application for medication organization, dose tracking, and personal health management.
 
 Designed with privacy in mind, DoseVault is **100% ad-free**, contains no tracking, and stores your health data locally on your device. No accounts, no subscriptions, and no external servers handling your medical data.
 
