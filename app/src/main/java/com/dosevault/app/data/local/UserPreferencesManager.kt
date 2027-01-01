@@ -16,6 +16,7 @@ class UserPreferencesManager(private val context: Context) {
         val TERMS_ACCEPTED = booleanPreferencesKey("terms_accepted")
         val PEPTIDE_CALCULATOR_ENABLED = booleanPreferencesKey("peptide_calculator_enabled")
         val TIME_FORMAT = stringPreferencesKey("time_format") // "SYSTEM", "12H", "24H"
+        val WARNING_SCREEN_ENABLED = booleanPreferencesKey("warning_screen_enabled")
     }
 
     val termsAccepted: Flow<Boolean> = context.dataStore.data.map { preferences ->
@@ -28,6 +29,10 @@ class UserPreferencesManager(private val context: Context) {
 
     val timeFormat: Flow<String> = context.dataStore.data.map { preferences ->
         preferences[TIME_FORMAT] ?: "SYSTEM"
+    }
+
+    val warningScreenEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[WARNING_SCREEN_ENABLED] ?: true
     }
 
     suspend fun setTermsAccepted(accepted: Boolean) {
@@ -45,6 +50,12 @@ class UserPreferencesManager(private val context: Context) {
     suspend fun setTimeFormat(format: String) {
         context.dataStore.edit { preferences ->
             preferences[TIME_FORMAT] = format
+        }
+    }
+
+    suspend fun setWarningScreenEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[WARNING_SCREEN_ENABLED] = enabled
         }
     }
 }

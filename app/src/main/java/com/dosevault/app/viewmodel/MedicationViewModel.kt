@@ -68,6 +68,15 @@ class MedicationViewModel(
     val timeFormat: StateFlow<String> = prefs.timeFormat
         .stateIn(viewModelScope, SharingStarted.Eagerly, "SYSTEM")
 
+    val warningScreenEnabled: StateFlow<Boolean> = prefs.warningScreenEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setWarningScreenEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefs.setWarningScreenEnabled(enabled)
+        }
+    }
+
     init {
         // Pre-populate with default presets if themes table is empty or missing our beautiful default
         viewModelScope.launch {

@@ -405,6 +405,95 @@ fun SettingsScreen(
 
                     HorizontalDivider(color = customTheme.text.copy(alpha = 0.05f), modifier = Modifier.padding(horizontal = 16.dp))
 
+                    var showWarningDisableDialog by remember { mutableStateOf(false) }
+                    var confirmInputText by remember { mutableStateOf("") }
+                    val warningScreenEnabled by viewModel.warningScreenEnabled.collectAsState()
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Warning Screen on Startup",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = customTheme.text,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Show the warning and agreement page on every app launch.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = customTheme.text.copy(alpha = 0.6f)
+                            )
+                        }
+                        Switch(
+                            checked = warningScreenEnabled,
+                            onCheckedChange = { checked ->
+                                if (!checked) {
+                                    confirmInputText = ""
+                                    showWarningDisableDialog = true
+                                } else {
+                                    viewModel.setWarningScreenEnabled(true)
+                                }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = customTheme.primary,
+                                checkedTrackColor = customTheme.primary.copy(alpha = 0.3f)
+                            )
+                        )
+                    }
+
+                    if (showWarningDisableDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showWarningDisableDialog = false },
+                            title = { Text("Disable Warning Screen", fontWeight = FontWeight.Bold) },
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(
+                                        "You must have read the warning on the loading screen.\n\nTo disable the startup warning screen, please type \"CONFIRM\" below:",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = customTheme.text.copy(alpha = 0.8f)
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    OutlinedTextField(
+                                        value = confirmInputText,
+                                        onValueChange = { confirmInputText = it },
+                                        placeholder = { Text("Type CONFIRM") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        if (confirmInputText.trim() == "CONFIRM") {
+                                            viewModel.setWarningScreenEnabled(false)
+                                            showWarningDisableDialog = false
+                                            Toast.makeText(context, "Startup warning disabled", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            Toast.makeText(context, "You must type \"CONFIRM\" to disable", Toast.LENGTH_SHORT).show()
+                                        }
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = customTheme.missed)
+                                ) {
+                                    Text("Disable")
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showWarningDisableDialog = false }) {
+                                    Text("Cancel")
+                                }
+                            },
+                            containerColor = customTheme.surface
+                        )
+                    }
+
+                    HorizontalDivider(color = customTheme.text.copy(alpha = 0.05f), modifier = Modifier.padding(horizontal = 16.dp))
+
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "Time Format",

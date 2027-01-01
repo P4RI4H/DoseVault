@@ -37,6 +37,7 @@ fun DoseVaultApp(viewModel: MedicationViewModel) {
     val termsAccepted by viewModel.termsAccepted.collectAsState()
     val peptideCalculatorEnabled by viewModel.peptideCalculatorEnabled.collectAsState()
     val showTermsOnLaunch by viewModel.showTermsOnLaunch.collectAsState()
+    val warningScreenEnabled by viewModel.warningScreenEnabled.collectAsState()
     
     if (termsAccepted == null) {
         // Still loading preferences, show nothing or a splash
@@ -48,9 +49,9 @@ fun DoseVaultApp(viewModel: MedicationViewModel) {
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route
 
-        // Pop up terms every time the app is opened
-        androidx.compose.runtime.LaunchedEffect(showTermsOnLaunch, termsAccepted) {
-            if (showTermsOnLaunch && termsAccepted != null && currentRoute != "terms") {
+        // Pop up terms every time the app is opened, if warningScreenEnabled is true
+        androidx.compose.runtime.LaunchedEffect(showTermsOnLaunch, termsAccepted, warningScreenEnabled) {
+            if (showTermsOnLaunch && warningScreenEnabled && currentRoute != "terms") {
                 viewModel.consumeTermsLaunch()
                 navController.navigate("terms") {
                     popUpTo(0)
