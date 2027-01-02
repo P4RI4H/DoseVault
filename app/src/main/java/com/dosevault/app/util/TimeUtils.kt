@@ -49,6 +49,10 @@ object TimeUtils {
 
             cycles.add(CycleInfo(currentCycleNum, suggestedStart, actualStart, activeEnd, lastDose))
 
+            if (!med.autoStartCycle) {
+                break
+            }
+
             nextSuggestedStart = lastDose + weeksOffMillis
             currentCycleNum++
 

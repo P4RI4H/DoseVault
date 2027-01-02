@@ -33,7 +33,8 @@ data class Medication(
     val cycleDurationValue: Int = 1,
     val cycleDurationUnit: String = "Weeks", // Days, Weeks
     val cycleWeeksOn: Int = 4,
-    val cycleWeeksOff: Int = 0
+    val cycleWeeksOff: Int = 0,
+    val autoStartCycle: Boolean = true
 )
 
 data class DoseReminder(val time: String, val enabled: Boolean)

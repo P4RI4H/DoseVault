@@ -13,8 +13,8 @@ android {
     applicationId = "com.dosevault.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 121
-    versionName = "1.20.1"
+    versionCode = 122
+    versionName = "1.20.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

@@ -105,11 +105,21 @@ fun DashboardScreen(
         medications.filter { it.scheduleType == "PRN" }
     }
 
-    val upcomingCycleMeds = remember(medications, allLogs) {
+    val showUpcomingCycles by viewModel.showUpcomingCycles.collectAsState()
+
+    val upcomingCycleMeds = remember(medications, allLogs, showUpcomingCycles) {
+        if (!showUpcomingCycles) return@remember emptyList()
+        val now = System.currentTimeMillis()
         medications.filter { med ->
             if (!med.cycleEnabled) return@filter false
             val cycles = com.dosevault.app.util.TimeUtils.calculateMedicationCycles(med, allLogs)
-            cycles.any { it.actualStartDate == null }
+            // Check if currently inside any active cycle's window (on part)
+            val isInActiveCycle = cycles.any { cycle ->
+                cycle.actualStartDate != null && cycle.activeEndDate != null && now in cycle.actualStartDate..cycle.activeEndDate
+            }
+            // Only show upcoming cycles when NOT in active cycle (on the off part), and there is an upcoming/suggested cycle
+            val hasUpcoming = cycles.any { it.actualStartDate == null }
+            !isInActiveCycle && hasUpcoming
         }
     }
 

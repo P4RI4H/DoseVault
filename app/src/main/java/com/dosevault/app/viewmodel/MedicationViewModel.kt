@@ -71,9 +71,18 @@ class MedicationViewModel(
     val warningScreenEnabled: StateFlow<Boolean> = prefs.warningScreenEnabled
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    val showUpcomingCycles: StateFlow<Boolean> = prefs.showUpcomingCycles
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     fun setWarningScreenEnabled(enabled: Boolean) {
         viewModelScope.launch {
             prefs.setWarningScreenEnabled(enabled)
+        }
+    }
+
+    fun setShowUpcomingCycles(show: Boolean) {
+        viewModelScope.launch {
+            prefs.setShowUpcomingCycles(show)
         }
     }
 

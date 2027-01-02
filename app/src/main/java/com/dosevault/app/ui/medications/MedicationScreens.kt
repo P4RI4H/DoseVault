@@ -412,6 +412,7 @@ fun AddMedicationScreen(
     var cycleStartDate by remember { mutableStateOf<Long?>(System.currentTimeMillis()) }
     var cycleWeeksOn by remember { mutableStateOf(4) }
     var cycleWeeksOff by remember { mutableStateOf(0) }
+    var autoStartCycle by remember { mutableStateOf(true) }
 
     var nameError by remember { mutableStateOf(false) }
     var dosageError by remember { mutableStateOf(false) }
@@ -454,6 +455,7 @@ fun AddMedicationScreen(
             cycleStartDate = it.cycleStartDate ?: System.currentTimeMillis()
             cycleWeeksOn = if (it.cycleWeeksOn > 0) it.cycleWeeksOn else it.cycleDurationValue
             cycleWeeksOff = it.cycleWeeksOff
+            autoStartCycle = it.autoStartCycle
             doseReminders = try {
                 val listType = object : com.google.gson.reflect.TypeToken<List<DoseReminder>>() {}.type
                 val list = com.google.gson.Gson().fromJson<List<DoseReminder>>(it.notificationTimesJson, listType)
@@ -1451,6 +1453,23 @@ fun AddMedicationScreen(
                                     colors = OutlinedTextFieldDefaults.colors(focusedTextColor = customTheme.text, unfocusedTextColor = customTheme.text)
                                 )
                             }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Automatically Start Cycle", color = customTheme.text, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
+                                    Text("Automatically start next cycle upon taking a dose after a break", color = customTheme.text.copy(alpha = 0.5f), style = MaterialTheme.typography.labelSmall)
+                                }
+                                Switch(
+                                    checked = autoStartCycle,
+                                    onCheckedChange = { autoStartCycle = it },
+                                    colors = SwitchDefaults.colors(checkedThumbColor = customTheme.secondary, checkedTrackColor = customTheme.primary)
+                                )
+                            }
                             
                             // Visual Summary
                             val status = com.dosevault.app.util.TimeUtils.getCycleStatus(cycleStartDate, cycleWeeksOn, "Weeks")
@@ -1524,7 +1543,8 @@ fun AddMedicationScreen(
                             cycleDurationValue = cycleWeeksOn,
                             cycleDurationUnit = "Weeks",
                             cycleWeeksOn = cycleWeeksOn,
-                            cycleWeeksOff = cycleWeeksOff
+                            cycleWeeksOff = cycleWeeksOff,
+                            autoStartCycle = autoStartCycle
                         )
 
                         val stock = if (stockType == "Vials") {

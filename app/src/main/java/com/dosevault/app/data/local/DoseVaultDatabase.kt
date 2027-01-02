@@ -13,7 +13,7 @@ import androidx.room.RoomDatabase
         MiscStock::class,
         BiometricEntry::class
     ],
-    version = 11,
+    version = 12,
     exportSchema = false
 )
 abstract class DoseVaultDatabase : RoomDatabase() {

@@ -494,6 +494,40 @@ fun SettingsScreen(
 
                     HorizontalDivider(color = customTheme.text.copy(alpha = 0.05f), modifier = Modifier.padding(horizontal = 16.dp))
 
+                    val showUpcomingCycles by viewModel.showUpcomingCycles.collectAsState()
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Show Upcoming Cycles",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = customTheme.text,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Display upcoming cycles on the dashboard during off periods.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = customTheme.text.copy(alpha = 0.6f)
+                            )
+                        }
+                        Switch(
+                            checked = showUpcomingCycles,
+                            onCheckedChange = { viewModel.setShowUpcomingCycles(it) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = customTheme.primary,
+                                checkedTrackColor = customTheme.primary.copy(alpha = 0.3f)
+                            )
+                        )
+                    }
+
+                    HorizontalDivider(color = customTheme.text.copy(alpha = 0.05f), modifier = Modifier.padding(horizontal = 16.dp))
+
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "Time Format",
